@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e4d3b">
+<title>EduVerse — Learn. Play. Grow.</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3f6f1;--sheet:#fff;--ink:#1d2a44;--soft:#54607a;--board:#1e4d3b;--chalk:#eef5e9;--sun:#f4b52f;--pen:#c4412f;--rule:#cddbd3;--blue:#2d5f9a;--head:'Baloo 2','Trebuchet MS',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',Verdana,sans-serif;background:var(--paper) linear-gradient(var(--rule) 1px,transparent 1px) 0 0/100% 32px}
+h1,h2,h3,.brand,.stat{font-family:var(--head);line-height:1.15}
+h1{font-size:clamp(30px,5vw,44px);margin:0 0 8px}h2{font-size:25px;margin:0 0 8px}h3{font-size:20px;margin:0 0 6px}p{margin:6px 0 14px}
+button,input,select{font:inherit}
+button{cursor:pointer;background:var(--sun);color:var(--ink);font-weight:700;border:2px solid var(--ink);border-radius:6px;padding:9px 16px;box-shadow:0 3px 0 var(--ink)}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{background:#dfe5e1;color:#6a7280;cursor:default;transform:none;box-shadow:none}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+button.secondary{background:var(--sheet);color:var(--ink)}
+header{background:var(--board);color:var(--chalk);padding:12px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20;border-bottom:6px solid #a9743f}
+.brand{font-size:28px;font-weight:800}.brand span{color:var(--sun)}.topinfo{display:flex;align-items:center;gap:14px}
+main{max-width:1000px;margin:30px auto;padding:0 18px}.hidden{display:none!important}.muted{color:var(--soft)}.section{margin:30px 0}
+.card{background:var(--sheet);border:1.5px solid #9fb2a8;border-radius:4px;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.sectionhead,.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pill,.level-chip{display:inline-block;background:#fbe7b2;color:var(--ink);border-radius:3px;padding:2px 9px;font-size:13px;font-weight:700}
+.welcome{background:var(--board);color:var(--chalk);border:10px solid #a9743f;border-radius:6px;padding:28px 30px;margin-bottom:22px;box-shadow:inset 0 0 40px #0005}
+.welcome p{color:#d3e3d6}.welcome .pill{background:none;color:var(--sun);padding:0;font-size:15px}
+#appView>.grid{gap:0;background:var(--sheet);border:1.5px solid #9fb2a8}
+#appView>.grid .card{border:0;border-right:1px dashed #9fb2a8;background:none}
+.stat{font-size:34px;font-weight:800;color:var(--blue)}
+.feature-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:22px 0}
+.feature-tile{padding:14px 18px;background:#fde9a9;box-shadow:2px 4px 8px #1d2a4426;transform:rotate(-.8deg)}
+.feature-tile+.feature-tile{background:#d8e9f7;transform:rotate(.7deg)}.feature-tile .big{float:right;font-size:34px}.feature-tile b{display:block;font:700 20px var(--head)}
+.nav{display:flex;flex-wrap:wrap;gap:3px;border-bottom:3px solid var(--board);padding-top:4px}
+.nav button{background:#dce6df;border:0;box-shadow:none;border-radius:10px 10px 0 0;padding:9px 14px}
+.nav button.active{background:var(--board);color:#fff}.nav button:active{transform:none}
+#page-learn>.grid .card{border-left:26px solid var(--blue);border-radius:3px 10px 10px 3px}
+#page-learn>.grid .card:nth-child(2){border-left-color:#3f7d4a}
+#page-learn>.grid .card:nth-child(3){border-left-color:var(--pen)}
+#page-learn>.grid .card:nth-child(4){border-left-color:#d99413}
+#page-learn>.grid .icon{float:right;font-size:28px}
+.quizbox{max-width:720px;margin:auto}
+.option,.boss-option{display:block;width:100%;text-align:left;margin:10px 0;background:var(--sheet);box-shadow:none;border:1.5px solid #9fb2a8}
+.option.correct{background:#d9f0d5;border-color:#2f7a3b}.option.wrong{background:#fadbd5;border-color:var(--pen)}
+.progress,.boss-health{height:10px;background:#dfe7e2;margin:9px 0;overflow:hidden}
+.progress span,.boss-health span{display:block;height:100%;background:var(--blue);width:0}.boss-health span{width:100%;background:var(--pen)}
+.notice,.revision-item{padding:10px 14px;margin:14px 0;background:#e6eef8;border-left:4px solid var(--blue)}
+.notice.success{background:#e0f1dc;border-color:#2f7a3b}.notice.warn,.revision-item{background:#fdf0d2;border-color:var(--sun)}
+.formbox{max-width:480px;margin:30px auto}.formbox .card{padding:26px 26px 26px 42px;background:linear-gradient(90deg,transparent 26px,#e59a90 26px 28px,transparent 28px),#fff}
+label{display:block;font-weight:700;margin:14px 0 5px}
+input,select{width:100%;padding:10px 4px;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+.avatarrow{display:flex;flex-wrap:wrap;gap:10px}
+.avatar{font-size:27px;background:#fff;border:1.5px solid #9fb2a8;box-shadow:none;border-radius:30px;padding:6px 14px}
+.avatar.selected{background:#fde9a9;border:3px solid var(--ink)}
+.shop-hero{background:var(--sun);padding:20px 24px;border-radius:4px;margin-bottom:16px}.shop-hero .pill{background:#fff}
+.boost-status{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0;padding:12px 0;border-block:2px dashed #9fb2a8}
+.shop-card{display:flex;flex-direction:column;border-style:dashed}.shop-art{font-size:44px;text-align:center}.shop-meta{margin-top:auto;display:flex;flex-direction:column;gap:8px}.shop-meta button{width:100%}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.achievement{text-align:center;padding:14px;border:2px solid var(--board);border-radius:50% 50% 8px 8px/22% 22% 8px 8px}.achievement.locked{filter:grayscale(1);opacity:.5}.medal{font-size:32px}
+.mission-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}.mission-icon{font-size:24px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--rule)}
+.shooter-shell{background:var(--board);color:var(--chalk);border:8px solid #a9743f}
+.shooter-toolbar,.sh-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+.sh-question{font:700 20px var(--head);min-height:54px;padding:10px 0;border-bottom:1px dashed #ffffff66;margin-bottom:10px}
+.shooter-shell .notice{color:var(--ink)}
+#shCanvas{display:block;width:100%;height:auto;aspect-ratio:15/8;touch-action:none;cursor:crosshair}
+footer{text-align:center;color:var(--soft);padding:30px 14px}
+/* Immersive 3D-style boss arena */
+.arena-hud{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;margin:12px 0}
+.arena-hud>div{background:#111827;color:#fff;border:1px solid #475569;border-radius:12px;padding:10px 13px}
+.arena-hud small{display:block;color:#a5b4fc;font-size:10px;letter-spacing:1px;font-weight:800}
+.arena-hud b{display:block;margin-top:4px;font-size:17px}
+.arena-hud .boss-health{height:9px;margin:7px 0 0}
+.three-arena{height:390px;position:relative;overflow:hidden;border-radius:18px;border:1px solid #4338ca;background:radial-gradient(ellipse at 50% 22%,#312e81 0,#171c42 38%,#080d20 100%);perspective:850px;isolation:isolate}
+.arena-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#a5b4fc 1px,transparent 1.5px);background-size:67px 59px,103px 91px;background-position:10px 5px,34px 25px;opacity:.5}
+.arena-sun{position:absolute;width:210px;height:210px;border-radius:50%;top:-120px;left:calc(50% - 105px);background:#a78bfa;filter:blur(55px);opacity:.48}
+.arena-platform{position:absolute;width:130%;height:72%;bottom:-30%;left:-15%;transform:rotateX(67deg);transform-origin:bottom;background:linear-gradient(90deg,transparent 49.5%,#67e8f9 50%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,#818cf8 50%,transparent 50.5%);background-size:70px 48px;background-color:#111b3d;border:2px solid #6366f1;box-shadow:0 -15px 60px #4f46e555}
+.dragon-stage{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:230px;height:190px;display:flex;align-items:center;justify-content:center;z-index:3}
+.dragon-aura{position:absolute;width:170px;height:145px;border-radius:50%;background:#a855f7;filter:blur(38px);opacity:.48;animation:auraPulse 2s infinite alternate}
+.dragon-model{position:relative;font-size:112px;line-height:1;filter:drop-shadow(0 14px 7px #0009) drop-shadow(0 0 18px #c084fc);transform:rotateY(-13deg) rotateX(7deg);text-shadow:5px 5px 0 #581c87,-2px -2px 0 #c4b5fd;animation:dragonFloat 2.8s ease-in-out infinite;z-index:2}
+.dragon-shadow{position:absolute;width:135px;height:24px;bottom:10px;border-radius:50%;background:#0009;filter:blur(9px)}
+.dragon-label,.player-label{position:absolute;bottom:-3px;color:#e9d5ff;font-size:10px;letter-spacing:2px;font-weight:900;text-shadow:0 2px 5px #000}
+.player-stage{position:absolute;bottom:45px;left:50%;width:90px;height:105px;transform:translateX(-50%);z-index:5;transition:left .22s ease;display:flex;justify-content:center;align-items:center}
+.player-model{font-size:58px;filter:drop-shadow(0 8px 5px #000b) drop-shadow(0 0 12px #22d3ee);animation:playerBob 1.4s ease-in-out infinite}
+.player-shadow{position:absolute;width:56px;height:13px;bottom:2px;background:#0009;border-radius:50%;filter:blur(5px)}
+.player-label{bottom:-16px;color:#67e8f9}
+.lane-mark{position:absolute;bottom:0;height:47%;width:1px;border-left:1px dashed #67e8f955;z-index:1}
+.lane-left{left:33.33%}.lane-mid{left:66.66%}
+.dragon-bolt{position:absolute;z-index:6;top:150px;left:50%;font-size:31px;opacity:0;filter:drop-shadow(0 0 12px #fb923c)}
+.dragon-bolt.attack{animation:fireballDrop 1.45s linear forwards}
+.bullet-fx{position:absolute;z-index:7;bottom:110px;left:50%;font-size:30px;opacity:0}
+.bullet-fx.shoot{animation:bulletFly .65s ease-in forwards}
+.arena-message{position:absolute;z-index:8;top:48%;left:50%;transform:translate(-50%,-50%);background:#080d20d9;border:1px solid #818cf8;color:#fff;padding:10px 17px;border-radius:99px;text-align:center;font-weight:800;font-size:13px;max-width:85%;pointer-events:none}
+.arena-controls{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0}
+.dodge-controls{display:flex;gap:8px}.dodge-controls button{font-weight:800}
+.fire-button{background:linear-gradient(135deg,#0891b2,#4f46e5);color:white;font-weight:900;box-shadow:0 5px 0 #312e81}
+.fire-button:disabled{opacity:.45;box-shadow:none}
+.boss-question-card{margin-top:12px}.boss-answer-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.boss-option{min-height:44px;border-radius:10px}
+@keyframes dragonFloat{0%,100%{transform:translateY(0) rotateY(-13deg) rotateX(7deg)}50%{transform:translateY(-13px) rotateY(13deg) rotateX(3deg)}}
+@keyframes playerBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes auraPulse{from{opacity:.25;transform:scale(.8)}to{opacity:.65;transform:scale(1.15)}}
+@keyframes fireballDrop{0%{top:145px;opacity:0;transform:translateX(-50%) scale(.45)}12%{opacity:1}100%{top:340px;opacity:1;transform:translateX(-50%) scale(1.5)}}
+@keyframes bulletFly{0%{bottom:105px;opacity:1;transform:translateX(-50%) scale(.8)}100%{bottom:265px;opacity:0;transform:translateX(-50%) scale(1.5)}}
+@media(max-width:600px){.three-arena{height:340px}.dragon-model{font-size:88px}.arena-hud{grid-template-columns:1fr 1fr}.arena-hud>div:first-child{grid-column:span 2}.arena-controls{align-items:stretch;flex-direction:column}.dodge-controls button,.fire-button{flex:1}.boss-answer-grid{grid-template-columns:1fr}}
+
+.player-hit{animation:playerHit .4s ease}
+.player-dodge{animation:playerDodge .28s ease}
+@keyframes playerHit{0%,100%{filter:none}50%{filter:brightness(2) sepia(1) saturate(5);transform:translateX(-50%) rotate(12deg)}}
+@keyframes playerDodge{0%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) rotate(-17deg) translateY(-12px)}100%{transform:translateX(-50%) rotate(0)}}
+
+/* EduVerse visual refinement: intentional, calm, competition-ready UI */
+:root{
+ --ink:#172b3a;--muted:#617383;--paper:#f4f7f8;--surface:#ffffff;
+ --line:#dce5e8;--brand:#126b68;--brand-dark:#0d4f50;--accent:#e2a94b;
+ --soft:#eaf3f2;--radius:14px;--shadow:0 5px 18px rgba(19,43,58,.06);
+}
+*{box-sizing:border-box}
+body{background:var(--paper)!important;color:var(--ink)!important;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+header{background:#102b3a!important;color:#fff!important;border-bottom:3px solid var(--brand)!important;box-shadow:none!important}
+.brand{font-weight:800;letter-spacing:-.6px}.brand span{color:#7dd3c7!important}
+main{max-width:1160px!important}
+h1,h2,h3{color:var(--ink);letter-spacing:-.45px;line-height:1.2}
+h1{font-size:clamp(27px,4vw,38px)}h2{font-size:clamp(21px,3vw,27px)}h3{font-size:18px}
+p,.muted{color:var(--muted)}
+.card,.formbox,.section{border:1px solid var(--line)!important;border-radius:var(--radius)!important;box-shadow:var(--shadow)!important;background:var(--surface)!important}
+.card{padding:20px}
+button{background:var(--brand)!important;color:white!important;border:1px solid var(--brand)!important;border-radius:9px!important;padding:10px 15px!important;font-weight:700!important;box-shadow:none!important;transition:background .15s,border-color .15s,transform .15s}
+button:hover{background:var(--brand-dark)!important;border-color:var(--brand-dark)!important;transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button.secondary{background:#fff!important;color:var(--brand-dark)!important;border:1px solid #b9cecc!important}
+button.secondary:hover{background:var(--soft)!important}
+input,select,textarea{border:1px solid #cbd8dc!important;border-radius:8px!important;background:#fff!important;color:var(--ink)!important}
+input:focus,select:focus,textarea:focus{outline:3px solid #b8dfd9!important;border-color:var(--brand)!important}
+.welcome{background:#153b48!important;color:#fff!important;border:0!important;border-left:5px solid #55b8a9!important;border-radius:16px!important;box-shadow:none!important;padding:26px!important}
+.welcome h1{color:#fff!important}.welcome p{color:#d5e6e7!important}
+.welcome .pill{background:#d9efeb!important;color:#155b57!important}
+.pill,.level-chip{border-radius:6px!important;letter-spacing:.5px;font-size:11px!important}
+.feature-strip{gap:12px!important;margin:16px 0 22px!important}
+.feature-tile{background:#fff!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;padding:16px!important}
+.feature-tile .big{font-size:23px!important}
+.feature-tile b{color:var(--ink)!important}
+.grid{gap:14px!important}
+.sectionhead{align-items:center}
+.sectionhead h2{margin-bottom:0}
+.nav{gap:7px!important;margin:18px 0!important}
+.nav button{background:#fff!important;color:#385363!important;border:1px solid var(--line)!important}
+.nav button.active,.nav button[aria-current="page"]{background:#153b48!important;color:#fff!important;border-color:#153b48!important}
+.world-card-clean{padding:19px!important;display:flex;flex-direction:column;min-height:250px;background:#fff!important;border:1px solid var(--line)!important;box-shadow:0 3px 12px rgba(19,43,58,.045)!important;opacity:1!important}
+.world-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.world-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#eaf3f2;font-size:25px}
+.world-index{font-size:10px;letter-spacing:1.2px;font-weight:800;color:#718692}
+.world-card-clean h3{margin:3px 0 7px}
+.world-card-clean p{font-size:14px;min-height:44px;margin:0 0 14px}
+.world-meta{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #edf1f2;color:#718692;font-size:10px;font-weight:800;letter-spacing:.7px}
+.world-start{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:auto!important}
+.world-start span{font-size:18px}
+.notice{border-radius:10px!important}
+.progress{background:#e8eef0!important;border-radius:99px!important;overflow:hidden}
+.progress span{background:var(--brand)!important;border-radius:99px!important}
+.stat{color:var(--brand-dark)!important;font-weight:800}
+.option{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.option:hover{background:var(--soft)!important}
+.option.correct{background:#e4f4ed!important;border-color:#6ab58f!important;color:#14532d!important}
+.option.wrong{background:#fff0ed!important;border-color:#e49b8e!important;color:#8a2c20!important}
+.boss-panel,.boss-question-card{border-radius:14px!important}
+.boss-question-card{background:#fff!important;color:var(--ink)!important}
+.boss-question-card h3{color:var(--ink)!important}
+.boss-question-card .boss-option{background:#f5f8f9!important;color:var(--ink)!important;border:1px solid #d7e1e4!important}
+.boss-question-card .boss-option:hover{background:#eaf3f2!important}
+.three-arena{border-radius:14px!important;border:1px solid #344b66!important}
+.arena-hud>div{border-radius:10px!important}
+.achievement{border-radius:10px!important;box-shadow:none!important}
+table{border-collapse:collapse;width:100%}th{background:#edf3f4;color:#304b58}
+td,th{padding:11px;border-bottom:1px solid var(--line);text-align:left}
+@media(max-width:640px){.card{padding:16px}.world-card-clean{min-height:0}.world-card-clean p{min-height:0}}
+
+.arena-hud>div{background:var(--board);color:var(--chalk);border:0;border-radius:4px}.arena-hud small{color:var(--sun);letter-spacing:0;font-size:13px}
+.three-arena{background:#173c2e;border:10px solid #a9743f;border-radius:6px}
+.arena-sun,.dragon-aura{display:none}.arena-stars{opacity:.2}
+.arena-platform{background-color:#12301f;background-image:linear-gradient(90deg,#ffffff30 2px,transparent 2px),linear-gradient(#ffffff30 2px,transparent 2px);border-color:#eef5e9;box-shadow:none}
+.dragon-model{text-shadow:none;filter:drop-shadow(0 8px 4px #0007)}
+.dragon-label,.player-label{letter-spacing:0;font-size:13px;color:var(--chalk)}
+.boss-question-card{margin-top:14px}
+@media(max-width:600px){body{font-size:15px}.topinfo #userLabel{display:none}.arena-hud{grid-template-columns:1fr}.welcome{padding:18px;border-width:7px}#appView>.grid .card{border-right:0;border-bottom:1px dashed #9fb2a8}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#laneSlider{-webkit-appearance:none;appearance:none;position:absolute;z-index:8;bottom:0;left:calc(18% - 18px);width:calc(64% + 36px);height:44px;margin:0;padding:0;border:0;background:linear-gradient(#eef5e9,#eef5e9) center/100% 4px no-repeat;cursor:grab;touch-action:none}
+#laneSlider::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:30px;background:var(--sun);border:2px solid var(--ink);border-radius:5px}
+#laneSlider::-moz-range-thumb{width:32px;height:26px;background:var(--sun);border:2px solid var(--ink);border-radius:5px}
+.player-stage{bottom:62px}
+.card.shooter-shell{background:var(--board)!important;color:var(--chalk)!important;border:8px solid #a9743f!important}
+.shooter-shell .sh-question,.shooter-shell .shooter-toolbar,.shooter-shell .shooter-toolbar b,.shooter-shell .sh-controls{color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Edu<span>Verse</span></div>
+  <div class="topinfo"><span id="userLabel">Welcome, learner</span><span>🪙 <b id="coinTop">0</b></span><button class="secondary" id="logoutBtn" onclick="logout()">Log out</button></div>
+</header>
+<main>
+<section id="setupView" class="formbox">
+ <div class="card">
+  <h1>Welcome to EduVerse</h1>
+  <p class="muted">A calm place to learn, practise and earn rewards.</p>
+  <div id="setupNotice" class="notice">Create your learner profile to begin. Use the same name and email next time to return to this profile on this device.</div>
+  <form id="setupForm">
+   <label for="studentName">Student name</label><input id="studentName" maxlength="30" required placeholder="Enter your name">
+   <label for="studentEmail">Email ID</label><input id="studentEmail" type="email" required placeholder="name@example.com">
+   <label for="studentClass">Class</label><select id="studentClass" required><option value="">Choose class</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+   <label>Choose your character</label><p class="muted" style="font-size:13px;margin:4px 0 8px">Pick a character: Alex, Sam, Ben, Mia, Finn, Panda, Toby, Froggy, Luna or Robo.</p><div class="avatarrow" id="avatarChoices"></div>
+   <p class="muted" style="font-size:12px">This demo stores profile data only in this browser. It does not send data to a server or provide real account security.</p>
+   <button type="submit" style="width:100%;margin-top:14px">Create / open my profile</button>
+  </form>
+ </div>
+</section>
+
+<section id="appView" class="hidden">
+ <div class="welcome">
+  <span class="pill" id="zonePill">Learning zone</span>
+  <h1 id="greeting">Welcome to EduVerse!</h1>
+  <p id="zoneDescription">Build knowledge one step at a time.</p>
+  <div style="margin-top:17px;display:flex;gap:10px;flex-wrap:wrap"><button class="secondary" onclick="showPage('learn')">Continue learning</button><button onclick="showPage('customize')">Customize avatar</button></div>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="muted">Your coins</div><div class="stat">🪙 <span id="coinStat">0</span></div><p>Earn 2 coins for each correct quiz answer.</p></div>
+  <div class="card"><div class="muted">Questions answered</div><div class="stat" id="answeredStat">0</div><p>Every practice session helps you improve.</p></div>
+<div class="card"><div class="muted">Experience points</div><div class="stat" id="xpStat">0 XP</div><p id="xpHint">Keep practising to level up.</p></div>
+  <div class="card"><div class="muted">Your avatar</div><div class="stat" id="avatarStat">🧑‍🚀</div><p id="classStat">Class —</p></div>
+ </div>
+ <div class="feature-strip">
+  <div class="feature-tile"><div class="big">🐲</div><b>Boss Challenge</b><span class="muted">Defeat the knowledge guardian</span></div>
+  <div class="feature-tile"><div class="big">🎖️</div><b>Achievements</b><span class="muted">Collect learning badges</span></div>
+ </div>
+ <div class="section"><div class="sectionhead"><h2>Explore EduVerse</h2><span class="level-chip" id="levelChip">LEVEL 1 · ROOKIE</span></div>
+  <div class="nav">
+   <button class="active" data-page="learn" onclick="showPage('learn')">Learn & Quiz</button>
+   <button data-page="boss" onclick="showPage('boss')">Boss Battle</button>
+   <button data-page="progress" onclick="showPage('progress')">Progress</button>
+   <button data-page="shooter" onclick="showPage('shooter')">Quiz Shooter</button>
+   <button data-page="customize" onclick="showPage('customize')">Customize</button>
+   <button data-page="shop" onclick="showPage('shop')">Shop</button>
+   <button data-page="scoreboard" onclick="showPage('scoreboard')">Scoreboard</button>
+  </div>
+ </div>
+ <section id="page-learn" class="page section">
+  <div class="sectionhead"><h2>Choose a subject</h2><span class="pill" id="classBadge">CLASS</span></div>
+  <div class="grid">
+   <div class="card"><div class="icon">➗</div><h3>Mathematics</h3><p>Numbers, patterns and problem-solving.</p><button onclick="startQuiz('Math')">Start quiz</button></div>
+   <div class="card"><div class="icon">🔬</div><h3>Science</h3><p>Explore the world around you.</p><button onclick="startQuiz('Science')">Start quiz</button></div>
+   <div class="card"><div class="icon">🌍</div><h3>General Knowledge</h3><p>Discover interesting facts.</p><button onclick="startQuiz('GK')">Start quiz</button></div>
+   <div class="card"><div class="icon">📘</div><h3>English</h3><p>Build vocabulary and language skills.</p><button onclick="startQuiz('English')">Start quiz</button></div>
+  </div>
+  <div class="card quizbox hidden" id="quizCard" style="margin-top:18px">
+   <div class="sectionhead"><span class="pill" id="quizSubject">QUIZ</span><b id="quizProgress">Question 1</b></div>
+   <div class="progress"><span id="quizBar"></span></div><h2 id="questionText"></h2><div id="options"></div><div id="feedback" class="notice hidden"></div><button id="nextBtn" class="hidden" onclick="nextQuestion()">Next question</button>
+  </div>
+ </section>
+
+ 
+ <section id="page-boss" class="page section hidden">
+  <div class="sectionhead"><h2>3D Dragon Arena</h2><span class="pill">Dodge, earn ammo, fire</span></div>
+  <p class="muted">Answer correctly to earn energy bullets. Dodge the dragon's fireballs, then fire your collected bullets at the boss!</p>
+  <div class="arena-hud">
+   <div><small>Dragon core</small><b id="bossHealthText">5 / 5</b><div class="boss-health"><span id="bossHealthBar"></span></div></div>
+   <div><small>Shields</small><b id="bossShieldText">🛡️ 🛡️ 🛡️</b></div>
+   <div><small>Energy ammo</small><b id="bossAmmoText">🔵 0</b></div>
+  </div>
+  <div class="three-arena" id="threeArena">
+   <div class="arena-stars"></div><div class="arena-sun"></div>
+   <div class="arena-platform"></div>
+   <div class="dragon-stage"><div class="dragon-aura"></div><div class="dragon-model" id="bossMonster">🐉</div><div class="dragon-shadow"></div><div class="dragon-label">The Quiz Dragon</div></div>
+   <div class="dragon-bolt" id="dragonBolt">🔥</div>
+   <input type="range" id="laneSlider" min="0" max="2" step="any" value="1" aria-label="Slide to move your player" oninput="slideBossPlayer(+this.value)" onkeydown="if(event.key.startsWith('Arrow'))event.preventDefault()">
+   <div class="player-stage" id="playerStage"><div class="player-model" id="bossPlayer">🧑‍🚀</div><div class="player-shadow"></div><div class="player-label">You</div></div>
+   <div class="bullet-fx" id="bulletFx">🔵</div>
+   <div class="lane-mark lane-left"></div><div class="lane-mark lane-mid"></div><div class="lane-mark lane-right"></div>
+   <div class="arena-message" id="arenaMessage">Press START BATTLE to enter the arena</div>
+  </div>
+  <div class="arena-controls">
+   <div class="dodge-controls"><button class="secondary" onclick="moveBossPlayer(-1)" aria-label="Move left">← Dodge</button><button class="secondary" onclick="moveBossPlayer(1)" aria-label="Move right">Dodge →</button></div>
+   <button class="fire-button" id="bossFireButton" onclick="fireBossBullet()" disabled>🔵 FIRE BULLET (0)</button>
+  </div>
+  <div class="card boss-question-card">
+   <div class="row-between"><b>Knowledge challenge</b><span class="level-chip" id="bossQuestionCount">QUESTION 0</span></div>
+   <h3 id="bossQuestion">Start the battle to receive your first question.</h3>
+   <div id="bossOptions" class="boss-answer-grid"></div>
+   <div class="sh-controls"><span id="bossStatus">Correct answer = +1 bullet. Dodge with ← → or A / D.</span><button onclick="startBossBattle()">Start / restart battle</button></div>
+  </div>
+ </section>
+ <section id="page-progress" class="page section hidden">
+  <div class="sectionhead"><h2>Your Learning Progress</h2><span class="pill">Grow every day</span></div>
+  <div class="grid">
+   <div class="card"><div class="muted">Accuracy</div><div class="stat" id="accuracyStat">0%</div><p>Correct answers out of all attempts.</p></div>
+   <div class="card"><div class="muted">Current level</div><div class="stat" id="levelStat">1</div><p id="levelDescription">Keep learning to level up.</p></div>
+   <div class="card"><div class="muted">Questions today</div><div class="stat" id="todayStat">0</div><p>Small steps make big progress.</p></div>
+  </div>
+  <div class="card section"><h3>Daily Missions</h3><div id="missionList"></div></div>
+  <div class="card section"><h3>Achievement Collection</h3><p class="muted">Badges are earned through learning milestones.</p><div class="badge-grid" id="badgeGrid"></div></div>
+ </section>
+ <section id="page-shooter" class="page section hidden">
+  <div class="sectionhead"><h2>Quiz Shooter</h2><span class="pill">10 random questions</span></div>
+  <p class="muted">A retro, first-person sci-fi target game. Aim at the answer and shoot the correct one. Wrong targets cost one shield.</p>
+  <div class="card shooter-shell">
+   <div class="shooter-toolbar"><span>WAVE <b id="shWave">—</b></span><span>SHIELDS <b id="shHealth">3</b></span><span>SCORE <b id="shScore">0</b></span></div>
+   <div class="sh-question" id="shQuestion">Press Start to enter the arena.</div>
+   <canvas id="shCanvas" width="900" height="480" aria-label="Sci-fi shooter game. Aim with mouse or finger and tap to shoot answer monsters."></canvas>
+   <div class="sh-controls"><span>Move your mouse / finger to aim the blaster, then click or tap to shoot</span><button onclick="startShooter()">Start / Restart</button></div>
+   <div id="shFeedback" class="notice">Ten questions are shuffled each round. Answer choices are shuffled too.</div>
+  </div>
+ </section>
+
+ <section id="page-customize" class="page section hidden">
+  <div class="card"><h2>Character Studio</h2><p>Choose a character with a simple name.</p><div class="avatarrow" id="customAvatars"></div><div id="customMessage" class="notice">Choose an avatar.</div></div>
+ </section>
+ <section id="page-shop" class="page section hidden">
+  <div class="shop-hero">
+   <span class="pill">EduVerse Market</span>
+   <h2 style="margin:10px 0 4px">Make your learning journey yours.</h2>
+   <p>Use coins earned through practice to unlock new looks and learning boosts. No real-money purchases.</p>
+  </div>
+  <div class="boost-status">
+   <div><b>⚡ XP multiplier</b><div class="muted" id="boostStatus">Standard earning · 1× XP</div></div>
+   <span class="pill" id="boostPill">1× ACTIVE</span>
+  </div>
+  <div class="sectionhead"><h2>Featured offers</h2><span class="muted">Your balance: 🪙 <b id="shopCoins">0</b></span></div>
+  <div class="grid" id="shopGrid"></div>
+  <div id="shopMessage" class="notice">Choose an item to see it in your collection.</div>
+ </section>
+ <section id="page-scoreboard" class="page section hidden">
+  <div class="card"><h2>Scoreboard</h2><p class="muted">This local scoreboard shows profiles saved on this device only.</p><div id="scoreTable"></div></div>
+ </section>
+</section>
+</main>
+<footer>EduVerse. Learn with focus. Grow with confidence. <br>Demo version — profile data stays in this browser.</footer>
+<script>
+const KEY='eduverse_profiles_v1', CURRENT='eduverse_current_v1';
+const avatars=['🧑‍🚀','🧑‍🎓','👦','👧','🦊','🐼','🐯','🐸','🦄','🤖'];
+const avatarNames={'🧑‍🚀':'Alex','🧑‍🎓':'Sam','👦':'Ben','👧':'Mia','🦊':'Finn','🐼':'Panda','🐯':'Toby','🐸':'Froggy','🦄':'Luna','🤖':'Robo'};
+const shopAvatars=[
+ {id:'owl',name:'Nova',emoji:'🦉',cost:50,detail:'A sharp-eyed study buddy.'},
+ {id:'ninja',name:'Shadow',emoji:'🥷',cost:80,detail:'Quick and quiet, ready for any quiz.'},
+ {id:'dragon',name:'Rayquaza',emoji:'🐉',cost:45,detail:'A legendary look for curious minds.'},
+ {id:'wizard',name:'Luna',emoji:'🧙',cost:60,detail:'Bring a little magic to every lesson.'},
+ {id:'astronaut',name:'Astronaut',emoji:'👩‍🚀',cost:75,detail:'Ready for your next big discovery.'},
+ {id:'robot',name:'Cyberbot',emoji:'🦾',cost:90,detail:'A futuristic companion for learning.'}
+];
+const boostOffers=[{id:'xp125',name:'1.25× XP Boost',multiplier:1.25,emoji:'⚡',cost:40,detail:'Earn 25% more XP for 30 minutes.',duration:30*60*1000},{id:'xp175',name:'1.75× XP Boost',multiplier:1.75,emoji:'⚡',cost:75,detail:'Earn 75% more XP for 30 minutes.',duration:30*60*1000},{id:'xp2',name:'2× XP Boost',multiplier:2,emoji:'⚡',cost:100,detail:'Earn double XP for 30 minutes.',duration:30*60*1000}];
+let selectedAvatar=avatars[0],profile=null,quiz=[],qIndex=0,quizSubject='',score=0,answered=false;
+// Questions are chosen by class: maths is generated, other subjects come from a pool for that level.
+const POOL={
+Science:[
+`Which organ helps us see?|Eyes|Ears|Nose|Tongue
+Which animal gives us wool?|Sheep|Cow|Hen|Dog
+What do plants need to make food?|Sunlight|Sand|Plastic|Smoke
+Which of these is a living thing?|Tree|Chair|Stone|Spoon
+Which sense organ helps us smell?|Nose|Skin|Eyes|Ears
+Which animal lays eggs?|Hen|Cat|Cow|Dog
+Ice is the solid form of what?|Water|Milk|Oil|Air`,
+`Which gas do plants take in?|Carbon dioxide|Oxygen|Nitrogen|Helium
+Which part of a plant makes most of its food?|Leaf|Root|Flower|Seed
+An animal that eats only plants is a|Herbivore|Carnivore|Omnivore|Scavenger
+Water changing into vapour is called|Evaporation|Freezing|Melting|Condensation
+How many bones does an adult human have?|206|106|306|256
+Which is a natural source of water?|River|Tap|Bottle|Bucket
+The Earth takes one day to|Rotate once|Orbit the Sun|Orbit the Moon|Change seasons`,
+`Which blood cells fight infection?|White blood cells|Red blood cells|Platelets|Plasma
+What is the unit of force?|Newton|Joule|Watt|Metre
+Which vitamin does sunlight help the body make?|Vitamin D|Vitamin A|Vitamin C|Vitamin K
+Separating salt from sea water uses|Evaporation|Filtration|Sieving|Magnetism
+Which is a good conductor of electricity?|Copper|Rubber|Wood|Glass
+Which organ pumps blood?|Heart|Lung|Liver|Kidney
+Which planet is the largest?|Jupiter|Saturn|Earth|Neptune`,
+`What is the powerhouse of the cell?|Mitochondrion|Nucleus|Ribosome|Vacuole
+What is the chemical symbol for sodium?|Na|So|Sd|S
+The SI unit of electric current is the|Ampere|Volt|Ohm|Coulomb
+What is the pH of pure water at 25 °C?|7|0|5|14
+Which mirror is used as a rear-view mirror in cars?|Convex|Concave|Plane|Cylindrical
+Which gas is most abundant in air?|Nitrogen|Oxygen|Argon|Carbon dioxide
+Sound cannot travel through|A vacuum|Water|Steel|Air`],
+GK:[
+`What colour is a ripe banana?|Yellow|Blue|Black|Purple
+How many months are in a year?|12|10|11|13
+Which is the national bird of India?|Peacock|Parrot|Crow|Sparrow
+Which is the national animal of India?|Tiger|Lion|Elephant|Horse
+Which festival is called the festival of lights?|Diwali|Holi|Eid|Pongal
+Which day comes after Friday?|Saturday|Thursday|Sunday|Monday
+How many colours are in a rainbow?|7|5|6|8`,
+`What is the capital of Maharashtra?|Mumbai|Pune|Nagpur|Nashik
+Which is the largest continent?|Asia|Africa|Europe|Australia
+Who wrote India's national anthem?|Rabindranath Tagore|Premchand|Sarojini Naidu|Bankim Chandra Chattopadhyay
+In which direction does the Sun rise?|East|West|North|South
+Which is the national flower of India?|Lotus|Rose|Lily|Marigold
+How many players are in a cricket team?|11|9|10|12
+When is India's Independence Day?|15 August|26 January|2 October|14 November`,
+`Who chaired the drafting committee of India's Constitution?|B. R. Ambedkar|Jawaharlal Nehru|Sardar Patel|Rajendra Prasad
+Which is the smallest continent?|Australia|Europe|Antarctica|South America
+The Ajanta caves are in which state?|Maharashtra|Gujarat|Bihar|Odisha
+Which is the longest river in peninsular India?|Godavari|Krishna|Narmada|Kaveri
+What is the currency of Japan?|Yen|Won|Yuan|Dollar
+Who was India's first President?|Rajendra Prasad|Jawaharlal Nehru|S. Radhakrishnan|Zakir Husain
+ISRO works mainly in|Space research|Farming|Banking|Railways`,
+`In which year did India's Constitution come into effect?|1950|1947|1949|1952
+Which line passes through the middle of India?|Tropic of Cancer|Equator|Tropic of Capricorn|Arctic Circle
+Who founded the Maratha kingdom?|Shivaji Maharaj|Akbar|Ashoka|Tipu Sultan
+Which is the largest hot desert?|Sahara|Gobi|Thar|Kalahari
+Where is the United Nations headquarters?|New York|Geneva|Paris|London
+India's first satellite was|Aryabhata|Bhaskara|Rohini|INSAT
+Who was the first Indian to win a Nobel Prize?|Rabindranath Tagore|C. V. Raman|Amartya Sen|Mother Teresa`],
+English:[
+`What is the plural of cat?|cats|cates|caties|cat
+Which word is the opposite of big?|small|tall|huge|long
+Choose the correct article: ___ apple|an|a|two|many
+Which letter is a vowel?|E|B|T|M
+Which word rhymes with hat?|bat|hot|hit|hut
+Which is a naming word?|school|run|quickly|red
+What is the opposite of hot?|cold|warm|dry|soft`,
+`What is the past tense of go?|went|goed|gone|going
+Which word is a verb?|jump|blue|table|happy
+What is the plural of child?|children|childs|childes|childrens
+Which word means happy?|joyful|angry|tired|weak
+She ___ to school every day.|walks|walk|walking|are walk
+Which is an adjective?|beautiful|sing|slowly|river
+What is the opposite of ancient?|modern|old|early|past`,
+`Which word is an adverb?|quickly|quick|quickness|quicken
+What is the past participle of write?|written|wrote|writed|writing
+Choose the synonym of brave.|courageous|timid|lazy|rude
+They have lived here ___ 2015.|since|for|from|at
+Which is a conjunction?|because|under|wow|they
+What is the antonym of generous?|selfish|kind|gentle|humble
+Which is spelled correctly?|necessary|neccessary|necesary|neccesary`,
+`Change to passive: He wrote a letter.|A letter was written by him.|A letter is written by him.|A letter has written him.|He was written a letter.
+"The wind whispered" is an example of|personification|simile|hyperbole|irony
+If I ___ you, I would study.|were|am|is|be
+Choose the synonym of abundant.|plentiful|scarce|narrow|hollow
+Which is a preposition?|between|although|gently|bright
+What does "once in a blue moon" mean?|very rarely|every night|very quickly|with sadness
+Which sentence is correct?|Neither of them is ready.|Neither of them are ready.|Neither of them be ready.|Neither of them were being ready.`]};
+
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function mathQ(c){
+ let q,ans,t=rnd(0,2),a,b;
+ if(c<=2){a=rnd(2,c*20);b=rnd(1,a);[q,ans]=t?[`What is ${a} + ${b}?`,a+b]:[`What is ${a} − ${b}?`,a-b]}
+ else if(c<=4){a=rnd(2,12);b=rnd(2,c*4);[q,ans]=t==0?[`What is ${a} × ${b}?`,a*b]:t==1?[`What is ${a*b} ÷ ${a}?`,b]:[`What is ${a*37} + ${b*29}?`,a*37+b*29]}
+ else if(c<=6){a=rnd(2,20);b=rnd(3,15);[q,ans]=t==0?[`What is ${a*5}% of ${b*20}?`,a*b]:t==1?[`A rectangle is ${a} cm by ${b} cm. What is its area in cm²?`,a*b]:[`What is ${a} + ${b} × 4?`,a+b*4]}
+ else{a=rnd(2,9);b=rnd(2,15);[q,ans]=t==0?[`Solve: ${a}x + ${b} = ${a*c+b+a*t}. What is x?`,c]:t==1?[`What is (−${a}) × ${b}?`,-a*b]:[`What is ${b}² − ${a}²?`,b*b-a*a]
+  if(t==0){let x=rnd(2,15);q=`Solve: ${a}x + ${b} = ${a*x+b}. What is x?`;ans=x}}
+ const set=new Set([ans]);while(set.size<4)set.add(ans+rnd(-9,9));
+ return [q,[...set].map(String),0,`The answer is ${ans}.`];
+}
+function getBank(n=10){
+ const c=Math.min(8,Math.max(1,Number(profile&&profile.classNo)||1)),tier=Math.ceil(c/2)-1;
+ let seen=[];try{seen=JSON.parse(localStorage.getItem('eduverse_seen'))||[]}catch(e){}
+ const out={},math=new Map();
+ while(math.size<n){const m=mathQ(c);math.set(m[0],m)}
+ out.Math=[...math.values()];
+ for(const s in POOL){
+  // unseen first (random order), then the ones seen longest ago
+  const rows=POOL[s][tier].split('\n').sort(()=>Math.random()-.5).sort((x,y)=>seen.indexOf(x)-seen.indexOf(y)).slice(0,n);
+  out[s]=rows.map(r=>{const [q,...o]=r.split('|');return [q,o,0,`The correct answer is: ${o[0]}`,r]});
+ }
+ return out;
+}
+function markSeen(list){
+ try{let seen=JSON.parse(localStorage.getItem('eduverse_seen'))||[];const rows=list.map(x=>x[4]).filter(Boolean);
+ localStorage.setItem('eduverse_seen',JSON.stringify(seen.filter(r=>!rows.includes(r)).concat(rows).slice(-300)))}catch(e){}
+}
+
+function profiles(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+function save(){let p=profiles();p[profile.email]=profile;localStorage.setItem(KEY,JSON.stringify(p));localStorage.setItem(CURRENT,profile.email);refresh()}
+function normaliseProfile(p){p.coins=Number(p.coins)||0;p.xp=Number(p.xp)||0;p.unlocked=Array.isArray(p.unlocked)?p.unlocked:[];p.unlockedAvatars=Array.isArray(p.unlockedAvatars)?p.unlockedAvatars:[];p.boostEndsAt=Number(p.boostEndsAt)||0;p.boostMultiplier=Number(p.boostMultiplier)||2;p.mistakes=Array.isArray(p.mistakes)?p.mistakes:[];p.dailyCoins=Number(p.dailyCoins)||0;return p}
+function boostActive(){return !!profile&&profile.boostEndsAt>Date.now()}
+function awardXP(base){let earned=Math.round(base*(boostActive()?profile.boostMultiplier:1));profile.xp=(Number(profile.xp)||0)+earned;return earned}
+function shopMessage(message){let el=document.getElementById('shopMessage');if(el)el.textContent=message}
+function buyShopAvatar(id){let item=shopAvatars.find(x=>x.id===id);if(!item||profile.unlockedAvatars.includes(id))return;if(profile.coins<item.cost){shopMessage('You need '+(item.cost-profile.coins)+' more coins. Complete quizzes to earn coins.');return}profile.coins-=item.cost;profile.unlockedAvatars.push(id);profile.avatar=item.emoji;save();renderShop();renderCustomize();shopMessage(item.name+' unlocked and equipped. Enjoy your new look!')}
+
+function buyBoost(id){
+ let offer=boostOffers.find(x=>x.id===id);
+ if(!offer||boostActive())return;
+ if(profile.coins<offer.cost){shopMessage('You need '+(offer.cost-profile.coins)+' more coins for this boost.');return}
+ profile.coins-=offer.cost;
+ profile.boostMultiplier=offer.multiplier;
+ profile.boostEndsAt=Date.now()+offer.duration;
+ save();renderShop();
+ shopMessage(offer.name+' activated for 30 minutes.');
+}
+function renderShop(){
+ if(!profile)return;
+ document.getElementById('shopCoins').textContent=profile.coins;
+ let active=boostActive(), multiplier=active?profile.boostMultiplier:1;
+ document.getElementById('boostPill').textContent=multiplier+'× '+(active?'ACTIVE':'AVAILABLE');
+ document.getElementById('boostStatus').textContent=active
+  ?multiplier+'× XP is active · '+Math.ceil((profile.boostEndsAt-Date.now())/60000)+' min remaining'
+  :'Standard earning · 1× XP';
+ let avatarCards=shopAvatars.map(it=>{
+  let owned=profile.unlockedAvatars.includes(it.id);
+  return `<div class="card shop-card"><div class="shop-art">${it.emoji}</div><h3>${it.name}</h3><p>${it.detail}</p><div class="shop-meta"><span class="muted">${owned?'In your collection':'🪙 '+it.cost}</span></div><button ${owned?'disabled':''} onclick="buyShopAvatar('${it.id}')">${owned?'Owned':'Unlock avatar'}</button></div>`;
+ }).join('');
+ let boostCards=boostOffers.map(offer=>`
+  <div class="card shop-card"><div class="shop-art">⚡</div><h3>${offer.name}</h3><p>${offer.detail}</p>
+  <div class="shop-meta"><span class="muted">🪙 ${offer.cost}</span><span class="pill">30 MIN</span></div>
+  <button ${active?'disabled':''} onclick="buyBoost('${offer.id}')">${active?'Boost active':'Buy boost'}</button></div>`
+ ).join('');
+ document.getElementById('shopGrid').innerHTML=avatarCards+boostCards;
+}
+
+
+function shuffleArray(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+let shooter={questions:[],index:0,health:3,score:0,options:[],active:false,hitBoxes:[],aim:{x:450,y:260},pointerDown:false,shotFlash:0};
+function startShooter(){
+ let pool=[];Object.entries(getBank()).forEach(([subject,list])=>list.forEach(q=>pool.push({subject,q})));
+ shooter.questions=shuffleArray(pool.slice()).slice(0,10);shooter.index=0;shooter.health=3;shooter.score=0;shooter.active=true;
+ document.getElementById('shFeedback').textContent='Arena active. Click the correct answer target or press 1, 2, 3 or 4.';
+ loadShooterQuestion();
+}
+function loadShooterQuestion(){
+ if(!shooter.active)return;
+ if(shooter.index>=shooter.questions.length||shooter.health<=0){endShooter();return}
+ let item=shooter.questions[shooter.index],q=item.q;
+ let options=q[1].map((v,i)=>({text:v,correct:i===q[2]}));
+ shooter.options=shuffleArray(options);
+ document.getElementById('shWave').textContent=(shooter.index+1)+'/10';
+ document.getElementById('shHealth').textContent='♥ '.repeat(shooter.health);
+ document.getElementById('shScore').textContent=shooter.score;
+ document.getElementById('shQuestion').textContent=item.subject+': '+q[0];
+ document.getElementById('shFeedback').textContent='Shoot the target with the right answer.';
+ drawShooter();
+}
+function drawShooter(){
+ let c=document.getElementById('shCanvas'),ctx=c.getContext('2d'),w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);
+ let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#1e4d3b');sky.addColorStop(.58,'#2b624b');sky.addColorStop(.59,'#173c2e');sky.addColorStop(1,'#10281f');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#334155';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,h*.59);ctx.lineTo(w,h*.59);ctx.stroke();
+ for(let i=0;i<12;i++){let y=h*.60+i*i*2.6;ctx.strokeStyle='#4b7a64';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ for(let x=-w;x<w*2;x+=100){ctx.strokeStyle='#4b7a64';ctx.beginPath();ctx.moveTo(w/2+(x-w/2)*.06,h*.59);ctx.lineTo(x,h);ctx.stroke()}
+ for(let x=55;x<w;x+=160){ctx.fillStyle='#f4b52f';ctx.fillRect(x,105,4,38);ctx.fillRect(x+9,105,2,22)}
+ shooter.hitBoxes=[];
+ const positions=[{x:w*.17,y:h*.46},{x:w*.39,y:h*.42},{x:w*.61,y:h*.42},{x:w*.83,y:h*.46}];
+ shooter.options.forEach((opt,i)=>{
+  let p=positions[i],scale=(i===0||i===3)?0.9:1,bw=158*scale,bh=205*scale,x=p.x-bw/2,y=p.y-bh/2;
+  ctx.save();
+  // Soft monster shadow
+  ctx.fillStyle='#020617';ctx.beginPath();ctx.ellipse(p.x,y+bh+9,bw*.42,12,0,0,Math.PI*2);ctx.fill();
+  // Wiggly arms
+  ctx.strokeStyle='#65a30d';ctx.lineWidth=15*scale;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(p.x-bw*.34,y+bh*.48);ctx.lineTo(x-13,y+bh*.68);ctx.moveTo(p.x+bw*.34,y+bh*.48);ctx.lineTo(x+bw+13,y+bh*.68);ctx.stroke();
+  // Feet
+  ctx.strokeStyle='#365314';ctx.lineWidth=13*scale;ctx.beginPath();ctx.moveTo(p.x-bw*.19,y+bh*.84);ctx.lineTo(p.x-bw*.25,y+bh);ctx.moveTo(p.x+bw*.19,y+bh*.84);ctx.lineTo(p.x+bw*.25,y+bh);ctx.stroke();
+  // Monster body
+  let grad=ctx.createLinearGradient(x,y,x+bw,y+bh);grad.addColorStop(0,'#a3e635');grad.addColorStop(.5,'#65a30d');grad.addColorStop(1,'#3f6212');
+  ctx.shadowColor='#84cc16';ctx.shadowBlur=15;ctx.fillStyle=grad;ctx.strokeStyle='#d9f99d';ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(p.x,y+bh*.57,bw*.43,bh*.43,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+  // Head, horns and eyes
+  ctx.fillStyle='#84cc16';ctx.beginPath();ctx.arc(p.x,y+bh*.17,bw*.31,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ecfccb';ctx.beginPath();ctx.moveTo(p.x-bw*.2,y+bh*.02);ctx.lineTo(p.x-bw*.31,y-bh*.12);ctx.lineTo(p.x-bw*.04,y+bh*.02);ctx.fill();
+  ctx.beginPath();ctx.moveTo(p.x+bw*.2,y+bh*.02);ctx.lineTo(p.x+bw*.31,y-bh*.12);ctx.lineTo(p.x+bw*.04,y+bh*.02);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p.x-bw*.12,y+bh*.15,7*scale,0,Math.PI*2);ctx.arc(p.x+bw*.12,y+bh*.15,7*scale,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#111827';ctx.beginPath();ctx.arc(p.x-bw*.1,y+bh*.16,3*scale,0,Math.PI*2);ctx.arc(p.x+bw*.14,y+bh*.16,3*scale,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#365314';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,y+bh*.25,12*scale,.15,Math.PI-.15);ctx.stroke();
+  // Answer panel on the monster's stomach
+  ctx.fillStyle='#fefce8';ctx.strokeStyle='#713f12';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect(p.x-bw*.36,y+bh*.48,bw*.72,bh*.27,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#713f12';ctx.textAlign='center';ctx.font='bold 11px ui-monospace,monospace';ctx.fillText('ANSWER',p.x,y+bh*.53);
+  ctx.fillStyle='#1f2937';ctx.font='bold 14px system-ui,sans-serif';wrapShooterText(ctx,opt.text,p.x,y+bh*.62,bw*.62,17);
+  ctx.restore();
+  shooter.hitBoxes.push({x:x-20,y:y-bh*.12,w:bw+40,h:bh*1.15});
+ });
+ // Aim reticle follows the pointer
+ let ax=shooter.aim.x,ay=shooter.aim.y;
+ ctx.strokeStyle='#f8fafc';ctx.lineWidth=2;ctx.beginPath();ctx.arc(ax,ay,15,0,Math.PI*2);ctx.moveTo(ax-25,ay);ctx.lineTo(ax-7,ay);ctx.moveTo(ax+7,ay);ctx.lineTo(ax+25,ay);ctx.moveTo(ax,ay-25);ctx.lineTo(ax,ay-7);ctx.moveTo(ax,ay+7);ctx.lineTo(ax,ay+25);ctx.stroke();
+ // First-person blaster rotates toward the pointer
+ let gx=w*.5,gy=h*1.08,angle=Math.atan2(ay-gy,ax-gx);
+ ctx.save();ctx.translate(gx,gy);ctx.rotate(angle+Math.PI/2);
+ ctx.fillStyle='#0f172a';ctx.strokeStyle='#94a3b8';ctx.lineWidth=3;
+ ctx.beginPath();ctx.roundRect(-19,-118,38,105,8);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#64748b';ctx.fillRect(-12,-145,24,38);
+ ctx.fillStyle='#f4b52f';ctx.fillRect(-7,-137,14,19);
+ ctx.fillStyle='#334155';ctx.beginPath();ctx.roundRect(-27,-30,54,65,8);ctx.fill();ctx.stroke();
+ ctx.restore();
+ if(shooter.shotFlash>0){ctx.fillStyle='rgba(250,204,21,.45)';ctx.beginPath();ctx.arc(ax,ay,shooter.shotFlash*3,0,Math.PI*2);ctx.fill();shooter.shotFlash=Math.max(0,shooter.shotFlash-1)}
+}
+function wrapShooterText(ctx,text,x,y,maxWidth,lineHeight){
+ let words=String(text).split(' '),line='',lines=[];
+ words.forEach(word=>{let test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word}else line=test});if(line)lines.push(line);
+ lines.slice(0,2).forEach((ln,i)=>ctx.fillText(ln,x,y+i*lineHeight));
+}
+function shootShooter(index){
+ if(!shooter.active||!shooter.options[index])return;
+ let item=shooter.questions[shooter.index],q=item.q,opt=shooter.options[index];
+ if(opt.correct){
+  shooter.score++;profile.coins+=2;profile.correct++;profile.answered++;addDaily(true);profile.dailyCoins=(Number(profile.dailyCoins)||0)+2;let xp=awardXP(2);save();
+  document.getElementById('shFeedback').textContent='Direct hit! Correct answer. +2 coins, +'+xp+' XP. '+q[3];
+ }else{
+  shooter.health--;profile.answered++;addDaily(false);profile.mistakes.unshift({subject:item.subject,question:q[0],explain:q[3]});profile.mistakes=profile.mistakes.slice(0,20);save();
+  document.getElementById('shFeedback').textContent='Missed target! One shield lost. '+q[3];
+ }
+ refresh();
+ document.getElementById('shScore').textContent=shooter.score;document.getElementById('shHealth').textContent='♥ '.repeat(Math.max(0,shooter.health));
+ if(shooter.health<=0){shooter.active=false;endShooter();return}
+ shooter.index++;setTimeout(loadShooterQuestion,850);
+}
+function endShooter(){
+ shooter.active=false;
+ document.getElementById('shQuestion').textContent=shooter.health>0?'Arena cleared!':'Shields depleted!';
+ document.getElementById('shFeedback').textContent='Final score: '+shooter.score+'/10. Press Start / Restart to play a new randomized round.';
+ let c=document.getElementById('shCanvas'),ctx=c.getContext('2d');ctx.fillStyle='#173c2e';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#e2e8f0';ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillText(shooter.health>0?'ARENA CLEARED':'GAME OVER',c.width/2,c.height/2-8);ctx.font='20px system-ui';ctx.fillText('SCORE  '+shooter.score+' / 10',c.width/2,c.height/2+32);
+}
+document.addEventListener('keydown',e=>{if(!shooter.active)return;if(['1','2','3','4'].includes(e.key))shootShooter(Number(e.key)-1)});
+document.addEventListener('DOMContentLoaded',()=>{
+ let c=document.getElementById('shCanvas');if(!c)return;
+ function aimAt(e){let r=c.getBoundingClientRect();shooter.aim={x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};if(shooter.active)drawShooter()}
+ c.addEventListener('pointermove',aimAt);
+ c.addEventListener('pointerdown',e=>{
+  e.preventDefault();aimAt(e);if(!shooter.active)return;
+  let {x,y}=shooter.aim;
+  let i=shooter.hitBoxes.findIndex(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);
+  shooter.shotFlash=12;
+  if(i>=0)shootShooter(i);else{document.getElementById('shFeedback').textContent='Missed! Aim at a monster’s stomach answer and tap to shoot.';drawShooter()}
+ });
+ c.addEventListener('pointerleave',()=>{});
+});
+
+function refresh(){if(!profile)return;normaliseProfile(profile);document.getElementById('coinTop').textContent=profile.coins;document.getElementById('coinStat').textContent=profile.coins;document.getElementById('answeredStat').textContent=profile.answered;document.getElementById('xpStat').textContent=(profile.xp||0)+' XP';document.getElementById('xpHint').textContent=boostActive()?'⚡ 2× XP boost is active.':'Earn XP as you learn.';document.getElementById('avatarStat').textContent=profile.avatar;document.getElementById('classStat').textContent='Class '+profile.classNo;document.getElementById('userLabel').textContent=profile.name;document.getElementById('greeting').textContent='Welcome back, '+profile.name+'!';document.getElementById('zonePill').textContent=profile.classNo<=4?'JUNIOR ZONE':'SENIOR ZONE';document.getElementById('zoneDescription').textContent=profile.classNo<=4?'Big ideas, friendly practice and picture-friendly learning.':'Build confidence with quizzes, challenges and deeper practice.';document.getElementById('classBadge').textContent='CLASS '+profile.classNo;let lv=levelInfo(),chip=document.getElementById('levelChip');if(chip)chip.textContent='LEVEL '+lv.level+' · '+lv.rank.toUpperCase()}
+function renderAvatars(){document.getElementById('avatarChoices').innerHTML=avatars.map(a=>`<button type="button" class="avatar ${a===selectedAvatar?'selected':''}" onclick="pickAvatar('${a}',this)"><span>${a}</span> <small>${avatarNames[a]}</small></button>`).join('')}
+function pickAvatar(a,el){selectedAvatar=a;document.querySelectorAll('#avatarChoices .avatar').forEach(x=>x.classList.remove('selected'));el.classList.add('selected')}
+function boot(){renderAvatars();let email=localStorage.getItem(CURRENT),p=profiles()[email];if(p){profile=p;openApp()}else{document.getElementById('setupView').classList.remove('hidden');document.getElementById('appView').classList.add('hidden')}}
+document.getElementById('setupForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('studentName').value.trim(),email=document.getElementById('studentEmail').value.trim().toLowerCase(),classNo=+document.getElementById('studentClass').value;if(!name||!email||!classNo)return;let all=profiles(),old=all[email];if(old&&old.name.toLowerCase()!==name.toLowerCase()){alert('That email is already linked to a different name on this device.');return}profile=normaliseProfile(old||{name,email,classNo,avatar:selectedAvatar,coins:0,xp:0,answered:0,correct:0,unlocked:[],unlockedAvatars:[],boostEndsAt:0,mistakes:[]});profile.name=name;profile.classNo=classNo;profile.avatar=old?old.avatar:selectedAvatar;all[email]=profile;localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(CURRENT,email);openApp()});
+function openApp(){document.getElementById('setupView').classList.add('hidden');document.getElementById('appView').classList.remove('hidden');refresh();renderCustomize();renderProgress();showPage('learn')}
+function logout(){if(!profile)return;localStorage.removeItem(CURRENT);profile=null;document.getElementById('appView').classList.add('hidden');document.getElementById('setupView').classList.remove('hidden');document.getElementById('setupForm').reset();selectedAvatar=avatars[0];renderAvatars()}
+function showPage(p){if(p!=='boss'&&typeof stopBossAttacks==='function')stopBossAttacks();document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='scoreboard')renderScore();if(p==='customize')renderCustomize();if(p==='shop')renderShop();if(p==='progress')renderProgress();document.getElementById('quizCard').classList.add('hidden')}
+function startQuiz(subject){quizSubject=subject;quiz=shuffleArray((()=>{const set=getBank(5)[subject];markSeen(set);return set})().map(x=>{let opts=x[1].map((v,i)=>({v,correct:i===x[2]}));opts=shuffleArray(opts);return [x[0],opts.map(o=>o.v),opts.findIndex(o=>o.correct),x[3]];}));qIndex=0;score=0;document.getElementById('quizCard').classList.remove('hidden');document.getElementById('quizSubject').textContent=subject.toUpperCase();renderQuestion();document.getElementById('quizCard').scrollIntoView({behavior:'smooth',block:'start'})}
+function renderQuestion(){answered=false;let q=quiz[qIndex];document.getElementById('quizProgress').textContent=`Question ${qIndex+1} of ${quiz.length}`;document.getElementById('quizBar').style.width=((qIndex)/quiz.length*100)+'%';document.getElementById('questionText').textContent=q[0];document.getElementById('options').innerHTML=q[1].map((o,i)=>`<button class="option" onclick="answerQuestion(${i})">${String.fromCharCode(65+i)}. ${o}</button>`).join('');document.getElementById('feedback').classList.add('hidden');document.getElementById('nextBtn').classList.add('hidden')}
+function answerQuestion(i){if(answered)return;answered=true;let q=quiz[qIndex],buttons=[...document.querySelectorAll('#options button')],ok=i===q[2];buttons[q[2]].classList.add('correct');if(!ok){buttons[i].classList.add('wrong');profile.mistakes.unshift({subject:quizSubject,question:q[0],explain:q[3]});profile.mistakes=profile.mistakes.slice(0,20)}else{score++;profile.coins+=2;profile.correct++;var xpEarned=awardXP(1)}profile.answered++;addDaily(ok);profile.dailyCoins=(Number(profile.dailyCoins)||0)+(ok?2:0);save();let f=document.getElementById('feedback');f.textContent=(ok?'Correct! +2 coins, +'+xpEarned+' XP. ':'Not quite. ')+q[3];f.classList.remove('hidden');document.getElementById('nextBtn').textContent=qIndex===quiz.length-1?'See result':'Next question';document.getElementById('nextBtn').classList.remove('hidden')}
+function nextQuestion(){qIndex++;if(qIndex>=quiz.length){document.getElementById('questionText').textContent=`Quiz complete! You got ${score} out of ${quiz.length} correct.`;document.getElementById('options').innerHTML='';document.getElementById('feedback').textContent=`You earned ${score*2} coins. Keep practising to improve!`;document.getElementById('feedback').classList.remove('hidden');document.getElementById('quizProgress').textContent='Completed';document.getElementById('quizBar').style.width='100%';document.getElementById('nextBtn').classList.add('hidden')}else renderQuestion()}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCustomize(){let ownedShop=shopAvatars.filter(a=>profile.unlockedAvatars.includes(a.id));let choices=[...avatars,...ownedShop.map(a=>a.emoji)];document.getElementById('customAvatars').innerHTML=choices.map(a=>`<button class="avatar ${profile.avatar===a?'selected':''}" onclick="setAvatar('${a}')"><span>${a}</span> <small>${avatarNames[a]||'Special'}</small></button>`).join('');}
+function setAvatar(a){let shopAvatar=shopAvatars.find(x=>x.emoji===a);if(shopAvatar&&!profile.unlockedAvatars.includes(shopAvatar.id))return;profile.avatar=a;save();renderCustomize();document.getElementById('customMessage').textContent='Avatar updated!'}
+function renderScore(){let all=Object.values(profiles()).sort((a,b)=>b.coins-a.coins);document.getElementById('scoreTable').innerHTML=all.length?`<table><thead><tr><th>Rank</th><th>Learner</th><th>Class</th><th>Coins</th></tr></thead><tbody>${all.map((p,i)=>`<tr><td>${i+1}</td><td>${p.avatar} ${escapeHTML(p.name)}</td><td>${p.classNo}</td><td>🪙 ${p.coins}</td></tr>`).join('')}</tbody></table>`:'No learners yet.'}
+
+let boss={active:false,hp:5,shields:3,index:0,round:[],question:null};
+function dailyData(){let today=new Date().toISOString().slice(0,10);if(!profile.daily||profile.daily.date!==today)profile.daily={date:today,answered:0,correct:0,claimed:[]};return profile.daily;}
+function addDaily(ok){let d=dailyData();d.answered++;if(ok)d.correct++;}
+// Each level-up in levels 1-5 costs 50 XP. Every 5 level-ups, the cost rises by another 50.
+const XP_BASE=50, XP_STEP=50, LEVELS_PER_TIER=5;
+function xpForLevel(level){return XP_BASE+XP_STEP*Math.floor((level-1)/LEVELS_PER_TIER)}
+function levelInfo(){
+ const xp=Number(profile?.xp)||0;let level=1,left=xp;
+ while(left>=xpForLevel(level)){left-=xpForLevel(level);level++}
+ return {level,progress:left,needed:xpForLevel(level),rank:['Rookie','Explorer','Scholar','Expert','Legend'][Math.min(4,Math.floor(xp/100))]};
+}
+
+function renderProgress(){
+ if(!profile)return;let total=Number(profile.answered)||0,correct=Number(profile.correct)||0,d=dailyData(),lv=levelInfo();
+ document.getElementById('accuracyStat').textContent=(total?Math.round(correct/total*100):0)+'%';
+ document.getElementById('levelStat').textContent=lv.level;document.getElementById('levelDescription').textContent=lv.rank+' · '+lv.progress+'/'+lv.needed+' XP to next level';
+ document.getElementById('todayStat').textContent=d.answered;document.getElementById('levelChip').textContent='LEVEL '+lv.level+' · '+lv.rank.toUpperCase();
+ let missions=[{id:'answers',icon:'📖',name:'Practice 5 questions',value:d.answered,target:5},{id:'correct',icon:'🎯',name:'Get 3 answers correct',value:d.correct,target:3},{id:'coins',icon:'🪙',name:'Earn 10 coins',value:Math.min(10,Number(profile.dailyCoins)||0),target:10}];
+ document.getElementById('missionList').innerHTML=missions.map(m=>{let done=m.value>=m.target,claimed=(d.claimed||[]).includes(m.id);return `<div class="mission-row"><span class="mission-icon">${m.icon}</span><div style="flex:1"><b>${m.name}</b><div class="progress"><span style="width:${Math.min(100,m.value/m.target*100)}%"></span></div><small class="muted">${Math.min(m.value,m.target)} / ${m.target} · Reward 5 coins</small></div><button class="secondary" ${!done||claimed?'disabled':''} onclick="claimMission('${m.id}')">${claimed?'Claimed':done?'Claim':'In progress'}</button></div>`}).join('');
+ let badges=[['🌟','First Steps','Answer your first question',total>=1],['📚','Bookworm','Answer 10 questions',total>=10],['🎯','Sharp Mind','Reach 80% accuracy (5+ answers)',total>=5&&correct/Math.max(1,total)>=.8],['💰','Coin Collector','Earn 50 coins',profile.coins>=50],['🚀','Rising Star','Reach level 3',lv.level>=3],['🐉','Dragon Slayer','Defeat the Quiz Dragon',!!profile.bossDefeated]];
+ document.getElementById('badgeGrid').innerHTML=badges.map(b=>`<div class="achievement ${b[3]?'':'locked'}"><div class="medal">${b[0]}</div><b>${b[1]}</b><div class="muted" style="font-size:12px">${b[2]}</div></div>`).join('');
+}
+function claimMission(id){let d=dailyData(),vals={answers:d.answered>=5,correct:d.correct>=3,coins:(Number(profile.dailyCoins)||0)>=10};if(d.claimed.includes(id)||!vals[id])return;d.claimed.push(id);profile.coins+=5;save();renderProgress();}
+let bossLane=1,bossAmmo=0,bossAttackTimer=null,bossQuestionNumber=0,bossAnswered=false;
+function updateBossHUD(){
+ const hp=document.getElementById('bossHealthBar'),ht=document.getElementById('bossHealthText');
+ if(hp)hp.style.width=(boss.hp/5*100)+'%';if(ht)ht.textContent=boss.hp+' / 5';
+ document.getElementById('bossShieldText').textContent='🛡️ '.repeat(Math.max(0,boss.shields))||'💔';
+ document.getElementById('bossAmmoText').textContent='🔵 '+bossAmmo;
+ document.getElementById('bossFireButton').textContent='🔵 FIRE BULLET ('+bossAmmo+')';
+ document.getElementById('bossFireButton').disabled=!boss.active||bossAmmo<=0;
+ if(Math.round(bossPos)!==bossLane)bossPos=bossLane;document.getElementById('playerStage').style.left=(18+bossPos*32)+'%';document.getElementById('laneSlider').value=bossPos;
+}
+function arenaMessage(msg){const el=document.getElementById('arenaMessage');el.textContent=msg;el.classList.remove('hidden');}
+function stopBossAttacks(){if(bossAttackTimer){clearInterval(bossAttackTimer);bossAttackTimer=null;}}
+function startBossBattle(){
+ stopBossAttacks();
+ boss={active:true,hp:5,shields:3,index:0,round:shuffleArray(Object.entries(getBank()).flatMap(([s,list])=>list.map(q=>({subject:s,q}))))};
+ bossAmmo=0;bossLane=1;bossQuestionNumber=0;bossAnswered=false;
+ document.getElementById('bossMonster').textContent='🐉';
+ arenaMessage('BATTLE START! Answer correctly to collect energy bullets.');
+ updateBossHUD();renderBossQuestion();
+ bossAttackTimer=setInterval(bossAttack,3200);
+}
+function bossAttack(){
+ if(!boss.active)return;
+ const bolt=document.getElementById('dragonBolt');
+ const attackLane=Math.floor(Math.random()*3);
+ bolt.style.left=['18%','50%','82%'][attackLane];bolt.classList.remove('attack');void bolt.offsetWidth;bolt.classList.add('attack');
+ setTimeout(()=>{
+  if(!boss.active)return;
+  if(bossLane===attackLane){
+   boss.shields--;document.getElementById('bossStatus').textContent='🔥 Hit! You were caught by the fireball. Dodge to another lane!';
+   arenaMessage('🔥 DIRECT HIT! You lost a shield.');
+   document.getElementById('playerStage').classList.add('player-hit');
+   setTimeout(()=>document.getElementById('playerStage').classList.remove('player-hit'),450);
+   updateBossHUD();
+   if(boss.shields<=0)endBossBattle(false);
+  }else{arenaMessage('✨ NICE DODGE! Keep moving!');}
+ },1350);
+}
+let bossPos=1;
+function slideBossPlayer(pos){
+ bossPos=pos;bossLane=Math.round(pos);updateBossHUD();
+}
+function moveBossPlayer(dir){
+ bossLane=Math.max(0,Math.min(2,bossLane+dir));bossPos=bossLane;updateBossHUD();
+ const p=document.getElementById('playerStage');p.classList.remove('player-dodge');void p.offsetWidth;p.classList.add('player-dodge');
+}
+function bossKeyHandler(e){
+ if(document.getElementById('page-boss').classList.contains('hidden')||/^(SELECT|TEXTAREA)$/.test(e.target.tagName)||(e.target.tagName==='INPUT'&&e.target.type!=='range'))return;
+ if(['ArrowLeft','a','A'].includes(e.key)){e.preventDefault();moveBossPlayer(-1);}
+ if(['ArrowRight','d','D'].includes(e.key)){e.preventDefault();moveBossPlayer(1);}
+ if(e.key===' '&&boss.active){e.preventDefault();fireBossBullet();}
+}
+if(!window._eduBossKeys){window.addEventListener('keydown',bossKeyHandler);window._eduBossKeys=true;}
+function renderBossQuestion(){
+ if(!boss.active)return;
+ if(boss.hp<=0){endBossBattle(true);return;}
+ if(boss.shields<=0||boss.index>=boss.round.length){endBossBattle(false);return;}
+ let item=boss.round[boss.index++],q=item.q;boss.question=q;bossAnswered=false;bossQuestionNumber++;
+ let opts=q[1].map((v,i)=>({v,ok:i===q[2]}));shuffleArray(opts);
+ document.getElementById('bossQuestionCount').textContent='QUESTION '+bossQuestionNumber;
+ document.getElementById('bossQuestion').textContent=item.subject+': '+q[0];
+ document.getElementById('bossOptions').innerHTML=opts.map((o,i)=>`<button class="boss-option" onclick="bossAnswer(${o.ok?1:0})">${String.fromCharCode(65+i)}. ${escapeHTML(o.v)}</button>`).join('');
+ document.getElementById('bossStatus').textContent='Correct answer = +1 bullet. Dodge with ← → or A / D. Fire with SPACE.';
+ updateBossHUD();
+}
+function bossAnswer(ok){
+ if(!boss.active||bossAnswered)return;bossAnswered=true;
+ const q=boss.question;profile.answered++;addDaily(!!ok);
+ if(ok){
+  profile.correct++;profile.coins+=2;profile.dailyCoins=(Number(profile.dailyCoins)||0)+2;awardXP(3);
+  bossAmmo++;document.getElementById('bossStatus').textContent='✅ Correct! +1 energy bullet collected. Fire at the dragon!';
+  arenaMessage('🔵 ENERGY BULLET COLLECTED!');
+ }else{
+  boss.shields--;profile.mistakes.unshift({subject:'Boss Battle',question:q[0],explain:q[3]});
+  profile.mistakes=profile.mistakes.slice(0,20);
+  document.getElementById('bossStatus').textContent='❌ Not quite. '+q[3]+' · You lost one shield.';
+  arenaMessage('🛡️ SHIELD LOST!');
+ }
+ save();updateBossHUD();renderProgress();
+ document.querySelectorAll('#bossOptions button').forEach(btn=>btn.disabled=true);
+ setTimeout(()=>{if(boss.active)renderBossQuestion();},ok?700:1200);
+}
+function fireBossBullet(){
+ if(!boss.active||bossAmmo<=0)return;
+ bossAmmo--;const fx=document.getElementById('bulletFx');fx.classList.remove('shoot');void fx.offsetWidth;fx.classList.add('shoot');
+ boss.hp--;document.getElementById('bossMonster').textContent=boss.hp<=2?'🐲':'🐉';
+ document.getElementById('bossStatus').textContent='💥 Direct hit! Your energy bullet damaged the dragon.';
+ arenaMessage('💥 BOSS HIT!');updateBossHUD();
+ if(boss.hp<=0){setTimeout(()=>endBossBattle(true),400);}
+}
+function endBossBattle(won){
+ if(!boss.active)return;boss.active=false;stopBossAttacks();
+ document.getElementById('bossOptions').innerHTML='';
+ if(won){
+  profile.bossDefeated=true;profile.coins+=15;let earned=awardXP(20);
+  document.getElementById('bossQuestion').textContent='🏆 VICTORY! You defeated the Quiz Dragon!';
+  document.getElementById('bossStatus').textContent='Dragon Slayer unlocked! +15 coins and +'+earned+' XP.';
+  document.getElementById('bossMonster').textContent='👑🐉';arenaMessage('🏆 VICTORY! THE EDUVERSE IS SAFE!');
+ }else{
+  document.getElementById('bossQuestion').textContent='The dragon won this round. Train and try again!';
+  document.getElementById('bossStatus').textContent='Battle over. You collected '+bossAmmo+' unused bullets. Restart to challenge the dragon again.';
+  arenaMessage('💫 BATTLE OVER — TRY AGAIN!');
+ }
+ save();updateBossHUD();renderProgress();
+}
+
+boot();
+</script>
+</body>
+</html>
